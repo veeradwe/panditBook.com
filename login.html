@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | Pandit Seva</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body { background-color: #fffaf0; font-family: 'Georgia', serif; }
+
+/* BUTTON */
+.saffron-btn { background-color: #FF9933; transition: 0.3s; }
+.saffron-btn:hover { background-color: #e68a00; transform: scale(1.03); }
+button:active { transform: scale(0.96); }
+
+/* CARD */
+.card-border { border-top: 5px solid #FF9933; animation: fadeIn 0.6s ease; }
+
+/* INPUT FOCUS */
+input:focus, select:focus {
+    outline: none;
+    border-color: #FF9933;
+    box-shadow: 0 0 6px rgba(255,153,51,0.5);
+}
+
+/* FADE ANIMATION */
+.fade-in { animation: fadeIn 0.5s ease; }
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* SLIDE DOWN */
+.slide-down { animation: slideDown 0.4s ease; }
+@keyframes slideDown {
+    from { opacity: 0; max-height: 0; }
+    to { opacity: 1; max-height: 200px; }
+}
+
+/* POPUP */
+.popup-animate { animation: pop 0.3s ease; }
+@keyframes pop {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+</style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen">
+
+<div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-md card-border">
+
+<!-- Header -->
+<div class="text-center mb-8">
+    <h1 class="text-3xl font-bold text-orange-700">Pandit Connect</h1>
+    <p class="text-gray-600 text-sm italic">Bridging Devotion with Tradition</p>
+</div>
+
+<!-- Tabs -->
+<div class="flex mb-6 border-b">
+    <button onclick="showTab('login')" class="w-1/2 py-2 font-semibold text-orange-600 border-b-2 border-orange-600">Login</button>
+    <button onclick="showTab('register')" class="w-1/2 py-2 font-semibold text-gray-500">Register</button>
+</div>
+
+<!-- LOGIN -->
+<form id="loginForm" class="space-y-4 fade-in">
+
+    <input type="text" id="login_id" placeholder="Email or Mobile"
+        class="w-full px-4 py-2 border rounded-md">
+
+    <input type="password" id="login_password" placeholder="Password"
+        class="w-full px-4 py-2 border rounded-md">
+
+    <button id="loginBtn" type="submit"
+        class="w-full saffron-btn text-white py-2 rounded-md font-bold">
+        Sign In
+    </button>
+
+    <div class="text-center">
+        <a href="#" onclick="showForgot()" class="text-xs text-orange-600">
+            Forgot Password?
+        </a>
+    </div>
+
+    <div id="forgotBox" class="hidden mt-4 space-y-3">
+        <input type="tel" id="fp_phone" placeholder="Mobile Number"
+            class="w-full px-4 py-2 border rounded-md">
+
+        <input type="password" id="fp_newpass" placeholder="New Password"
+            class="w-full px-4 py-2 border rounded-md">
+
+        <button type="button" onclick="resetPassword()"
+            class="w-full bg-blue-500 text-white py-2 rounded-md">
+            Reset Password
+        </button>
+    </div>
+
+</form>
+
+<!-- REGISTER -->
+<form id="registerForm" class="space-y-4 hidden">
+
+    <input type="text" id="name" placeholder="Full Name" class="w-full px-4 py-2 border rounded-md">
+    <select id="role" class="w-full px-4 py-2 border rounded-md">
+        <option value="user">Devotee</option>
+        <option value="pandit">Pandit</option>
+    </select>
+    <input type="email" id="email" placeholder="Email" class="w-full px-4 py-2 border rounded-md">
+    <input type="tel" id="phone" placeholder="Mobile Number" class="w-full px-4 py-2 border rounded-md">
+    <input type="password" id="password" placeholder="Create Password" class="w-full px-4 py-2 border rounded-md">
+    <input type="password" id="confirm_password" placeholder="Confirm Password" class="w-full px-4 py-2 border rounded-md">
+
+    <button id="registerBtn" type="submit"
+        class="w-full saffron-btn text-white py-2 rounded-md font-bold">
+        Create Account
+    </button>
+
+</form>
+
+<!-- MESSAGE -->
+<div id="popupMsg" class="hidden mt-4 p-2 text-center rounded font-semibold"></div>
+
+</div>
+
+<script>
+
+// TAB SWITCH
+function showTab(type) {
+    let login = document.getElementById('loginForm');
+    let register = document.getElementById('registerForm');
+
+    if (type === 'login') {
+        login.classList.remove('hidden');
+        register.classList.add('hidden');
+        login.classList.add('fade-in');
+    } else {
+        register.classList.remove('hidden');
+        login.classList.add('hidden');
+        register.classList.add('fade-in');
+    }
+}
+
+// FORGOT
+function showForgot() {
+    let box = document.getElementById("forgotBox");
+    box.classList.toggle("hidden");
+    box.classList.add("slide-down");
+}
+
+// MESSAGE
+function showMsg(text, type="error") {
+    let box = document.getElementById("popupMsg");
+    box.classList.remove("hidden");
+    box.className = `mt-4 p-2 text-center rounded font-semibold popup-animate ${
+        type==="success" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+    }`;
+    box.innerText = text;
+}
+
+// RESET PASSWORD
+function resetPassword() {
+    let phone = fp_phone.value.trim();
+    let pass = fp_newpass.value.trim();
+
+    if (!phone || !pass) return showMsg("Fill all fields");
+
+    fetch("forgot_password.php", {
+        method:"POST",
+        headers:{"Content-Type":"application/x-www-form-urlencoded"},
+        body:`phone=${phone}&password=${pass}`
+    })
+    .then(res=>res.text())
+    .then(data=>showMsg(data,"success"))
+    .catch(()=>showMsg("Server error"));
+}
+
+// LOGIN
+loginForm.addEventListener("submit", function(e){
+    e.preventDefault();
+
+    if (!login_id.value || !login_password.value)
+        return showMsg("All fields required");
+
+    loginBtn.disabled = true;
+
+    fetch("login.php",{method:"POST",body:new FormData(this)})
+    .then(res=>res.text())
+    .then(data=>{
+        if(data.startsWith("success")){
+            showMsg("Login successful","success");
+            setTimeout(()=>location.href="dashboard.php",1500);
+        } else showMsg(data);
+        loginBtn.disabled=false;
+    })
+    .catch(()=>{showMsg("Server error"); loginBtn.disabled=false;});
+});
+
+// REGISTER
+registerForm.addEventListener("submit", function(e){
+    e.preventDefault();
+
+    if (!name.value || !email.value || !phone.value || !password.value)
+        return showMsg("All fields required");
+
+    if (password.value !== confirm_password.value)
+        return showMsg("Passwords do not match");
+
+    registerBtn.disabled = true;
+
+    let fd = new FormData();
+    fd.append("name", name.value);
+    fd.append("role", role.value);
+    fd.append("email", email.value);
+    fd.append("phone", phone.value);
+    fd.append("password", password.value);
+
+    fetch("register.php",{method:"POST",body:fd})
+    .then(res=>res.text())
+    .then(data=>{
+        showMsg(data,"success");
+        registerBtn.disabled=false;
+    })
+    .catch(()=>{showMsg("Server error"); registerBtn.disabled=false;});
+});
+
+</script>
+
+</body>
+</html>
